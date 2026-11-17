@@ -1,0 +1,76 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Store } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Masuk — WarungKu Banjarmasin" },
+      { name: "description", content: "Masuk atau daftar akun WarungKu Banjarmasin." },
+      { property: "og:title", content: "Masuk — WarungKu Banjarmasin" },
+      { property: "og:description", content: "Masuk atau daftar akun WarungKu Banjarmasin." },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"masuk" | "daftar">("masuk");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (password.length < 6) { toast.error("Kata sandi minimal 6 karakter"); return; }
+    setLoading(true);
+    const { error } = mode === "masuk"
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+    setLoading(false);
+    if (error) { toast.error(error.message === "Invalid login credentials" ? "Email atau kata sandi salah" : /weak|guess/i.test(error.message) ? "Kata sandi terlalu mudah ditebak, gunakan yang lebih kuat" : /registered/i.test(error.message) ? "Email sudah terdaftar, silakan masuk" : error.message); return; }
+    toast.success(mode === "masuk" ? "Berhasil masuk" : "Pendaftaran berhasil, selamat datang!");
+    navigate({ to: "/dashboard" });
+  };
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-md flex-col">
+      <div className="bg-hero rounded-b-[2rem] px-6 pb-12 pt-14 text-primary-foreground">
+        <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-accent"><Store className="h-7 w-7" /></div>
+        <h1 className="text-3xl font-extrabold">WarungKu<br />Banjarmasin</h1>
+        <p className="mt-2 text-sm opacity-85">Kasir warung kelontong, rapi dari HP.</p>
+      </div>
+      <div className="-mt-6 px-4">
+        <div className="shadow-card rounded-2xl bg-card p-5">
+          <div className="mb-5 grid grid-cols-2 rounded-xl bg-muted p-1">
+            {(["masuk", "daftar"] as const).map((m) => (
+              <button key={m} onClick={() => setMode(m)} type="button"
+                className={`rounded-lg py-2 text-sm font-bold ${mode === m ? "bg-card text-primary shadow" : "text-muted-foreground"}`}>
+                {m === "masuk" ? "Masuk" : "Daftar"}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={submit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pw">Kata Sandi</Label>
+              <Input id="pw" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" />
+            </div>
+            <Button type="submit" variant={mode === "masuk" ? "default" : "accent"} className="h-11 w-full text-base" disabled={loading}>
+              {loading ? "Memproses..." : mode === "masuk" ? "Masuk" : "Daftar Sekarang"}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
