@@ -14,6 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
+      book_sale_items: {
+        Row: {
+          book_id: string | null
+          id: string
+          price: number
+          quantity: number
+          sale_id: string
+          title: string
+        }
+        Insert: {
+          book_id?: string | null
+          id?: string
+          price: number
+          quantity: number
+          sale_id: string
+          title: string
+        }
+        Update: {
+          book_id?: string | null
+          id?: string
+          price?: number
+          quantity?: number
+          sale_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_sale_items_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "book_sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "book_sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      book_sales: {
+        Row: {
+          buyer: string
+          created_at: string
+          discount: number
+          id: string
+          paid: number
+          payment: string
+          status: string
+          subtotal: number
+          total: number
+          user_id: string
+        }
+        Insert: {
+          buyer?: string
+          created_at?: string
+          discount?: number
+          id?: string
+          paid?: number
+          payment: string
+          status?: string
+          subtotal: number
+          total: number
+          user_id?: string
+        }
+        Update: {
+          buyer?: string
+          created_at?: string
+          discount?: number
+          id?: string
+          paid?: number
+          payment?: string
+          status?: string
+          subtotal?: number
+          total?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      books: {
+        Row: {
+          author: string
+          category: string
+          cover: string | null
+          created_at: string
+          id: string
+          price: number
+          stock: number
+          title: string
+        }
+        Insert: {
+          author: string
+          category?: string
+          cover?: string | null
+          created_at?: string
+          id?: string
+          price?: number
+          stock?: number
+          title: string
+        }
+        Update: {
+          author?: string
+          category?: string
+          cover?: string | null
+          created_at?: string
+          id?: string
+          price?: number
+          stock?: number
+          title?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           id: string
@@ -100,6 +214,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      book_checkout: {
+        Args: {
+          amount_paid: number
+          buyer_name: string
+          discount_percent: number
+          items: Json
+          payment_method: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

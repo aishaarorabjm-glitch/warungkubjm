@@ -8,6 +8,13 @@
       "when": 1794916713580,
       "tag": "0000_warungku_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794983495877,
+      "tag": "0001_bookstore_catalog_checkout",
+      "breakpoints": true
     }
   ]
 }
