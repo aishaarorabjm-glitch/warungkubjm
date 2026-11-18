@@ -15,6 +15,13 @@
       "when": 1794983495877,
       "tag": "0001_bookstore_catalog_checkout",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794983598528,
+      "tag": "0002_bookstore_demo_sales",
+      "breakpoints": true
     }
   ]
 }

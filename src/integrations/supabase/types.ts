@@ -62,6 +62,7 @@ export type Database = {
           created_at: string
           discount: number
           id: string
+          is_demo: boolean
           paid: number
           payment: string
           status: string
@@ -74,6 +75,7 @@ export type Database = {
           created_at?: string
           discount?: number
           id?: string
+          is_demo?: boolean
           paid?: number
           payment: string
           status?: string
@@ -86,6 +88,7 @@ export type Database = {
           created_at?: string
           discount?: number
           id?: string
+          is_demo?: boolean
           paid?: number
           payment?: string
           status?: string
