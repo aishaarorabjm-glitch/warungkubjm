@@ -76,32 +76,32 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.975 0.014 85);
-  --foreground: oklch(0.27 0.028 180);
+  --radius: 0.9rem;
+  --background: oklch(0.985 0.008 140);
+  --foreground: oklch(0.22 0.03 150);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.028 180);
+  --card-foreground: oklch(0.22 0.03 150);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.028 180);
-  --primary: oklch(0.51 0.09 180);
+  --popover-foreground: oklch(0.22 0.03 150);
+  --primary: oklch(0.55 0.15 150);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-deep: oklch(0.34 0.062 180);
-  --secondary: oklch(0.94 0.032 175);
-  --secondary-foreground: oklch(0.35 0.07 180);
-  --muted: oklch(0.95 0.012 85);
-  --muted-foreground: oklch(0.53 0.02 180);
-  --accent: oklch(0.69 0.105 70);
+  --primary-deep: oklch(0.38 0.1 155);
+  --secondary: oklch(0.94 0.04 145);
+  --secondary-foreground: oklch(0.3 0.08 150);
+  --muted: oklch(0.95 0.015 140);
+  --muted-foreground: oklch(0.5 0.03 150);
+  --accent: oklch(0.72 0.17 55);
   --accent-foreground: oklch(0.99 0 0);
   --accent-soft: oklch(0.95 0.05 65);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.015 100);
-  --input: oklch(0.9 0.015 100);
-  --ring: oklch(0.51 0.09 180);
+  --border: oklch(0.9 0.02 140);
+  --input: oklch(0.9 0.02 140);
+  --ring: oklch(0.55 0.15 150);
   --gradient-hero: linear-gradient(140deg, var(--primary-deep), var(--primary) 60%, oklch(0.65 0.16 120));
   --shadow-card: 0 6px 20px -10px color-mix(in oklab, var(--primary-deep) 35%, transparent);
-  --chart-1: oklch(0.51 0.09 180);
-  --chart-2: oklch(0.69 0.105 70);
+  --chart-1: oklch(0.55 0.15 150);
+  --chart-2: oklch(0.72 0.17 55);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
@@ -132,10 +132,3 @@
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
-
-@layer base { body { font-family: var(--font-sans); letter-spacing: 0; } h1,h2,h3 { letter-spacing: 0; } }
-.store-panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
-.display-serif { font-family: 'Lora', Georgia, serif; }
-.hero-copy { background: color-mix(in oklab, var(--background) 86%, transparent); }
-@media print { body * { visibility: hidden; } #receipt, #receipt * { visibility: visible; } #receipt { position: absolute; inset: 0; width: 100%; } .no-print { display: none !important; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

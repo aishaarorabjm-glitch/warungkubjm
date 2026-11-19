@@ -1,23 +1,56 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { BookOpen, Boxes, ShoppingBag, Wallet, ArrowUpRight, ArrowRight, TrendingUp } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { booksOptions, salesOptions, money, localDay, bestSellers, pageHead } from '@/lib/bookstore';
-import { Button } from '@/components/ui/button';
-import { BookCover } from '@/components/BookCover';
-import bookstore from '@/assets/bookstore.jpg';
-export const Route = createFileRoute('/_authenticated/dashboard')({ head: () => pageHead('Dashboard', 'Ringkasan stok buku dan penjualan BukuKu Banjarmasin.'), loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(booksOptions), context.queryClient.ensureQueryData(salesOptions)]), component: Dashboard });
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Package, ShoppingCart, Wallet } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { rupiah, startOfToday } from "@/lib/warung";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({ meta: [{ title: "Beranda — WarungKu Banjarmasin" }, { name: "description", content: "Ringkasan produk, pesanan, dan pendapatan hari ini." }, { property: "og:title", content: "Beranda — WarungKu" }, { property: "og:description", content: "Ringkasan warung hari ini." }] }),
+  component: Dashboard,
+});
+
 function Dashboard() {
- const { data: books } = useSuspenseQuery(booksOptions); const { data: sales } = useSuspenseQuery(salesOptions); const { role } = Route.useRouteContext();
- const done = sales.filter(s => s.status === 'Selesai'); const today = done.filter(s => localDay(s.created_at) === localDay(new Date()));
- const chart = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const rows = done.filter(s => localDay(s.created_at) === localDay(d)); return { day: d.toLocaleDateString('id-ID', { weekday: 'short' }), total: rows.reduce((a, s) => a + s.total, 0) }; });
- const stats = [{ label: 'Total Buku', value: books.length, unit: 'judul dalam katalog', icon: BookOpen, tone: 'bg-secondary text-primary' }, { label: 'Total Stok', value: books.reduce((a,b) => a+b.stock,0), unit: 'buku tersedia', icon: Boxes, tone: 'bg-accent-soft text-accent' }, { label: 'Penjualan Hari Ini', value: today.reduce((a,s) => a+s.book_sale_items.reduce((n,i) => n+i.quantity,0),0), unit: 'buku terjual', icon: ShoppingBag, tone: 'bg-secondary text-primary' }, { label: 'Total Pendapatan', value: money(done.reduce((a,s) => a+s.total,0)), unit: 'seluruh penjualan selesai', icon: Wallet, tone: 'bg-accent-soft text-accent' }];
- return <div className="space-y-7">
-  <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="mb-1 text-sm text-muted-foreground">Halo! 👋</p><h1 className="display-serif text-3xl font-semibold">BukuKu Banjarmasin</h1></div><Button asChild className="h-10"><Link to="/pesanan"><ShoppingBag/> {role==='admin' ? 'Buka Kasir' : 'Buat Pesanan'} <ArrowUpRight/></Link></Button></div>
-  <div className="relative h-48 overflow-hidden rounded-lg md:h-52"><img src={bookstore} alt="Rak buku di toko buku yang nyaman" width={1536} height={768} className="h-full w-full object-cover object-center"/><div className="hero-copy absolute inset-y-0 left-0 flex w-[75%] flex-col justify-center px-6 sm:w-[53%] md:px-8"><p className="mb-2 text-[10px] font-bold tracking-widest text-primary">SELAMAT DATANG DI BUKUKU</p><h2 className="display-serif text-2xl font-medium leading-snug md:text-3xl">Cerita baru,<br/>dimulai dari sini.</h2><Link to="/produk" className="mt-4 flex items-center gap-2 text-xs font-semibold text-primary">Jelajahi koleksi buku <ArrowRight className="h-4 w-4"/></Link></div></div>
-  <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{stats.map(s => <div key={s.label} className="store-panel p-4 md:p-5"><div className="mb-4 flex items-center justify-between"><p className="text-xs font-medium text-muted-foreground">{s.label}</p><div className={`grid h-9 w-9 shrink-0 place-items-center rounded-md ${s.tone}`}><s.icon className="h-4 w-4"/></div></div><p className="break-words text-xl font-bold md:text-2xl">{s.value}</p><p className="mt-2 text-[11px] text-muted-foreground">{s.unit}</p></div>)}</div>
-  <section className="grid gap-7 xl:grid-cols-[1.65fr_1fr]"><div><div className="mb-5 flex items-center justify-between"><h2 className="text-base font-bold">Penjualan Mingguan</h2><span className="text-xs text-muted-foreground">7 hari terakhir</span></div><div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chart} margin={{ left: 0, right: 8, top: 10, bottom: 0 }}><CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4"/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}/><YAxis tickFormatter={n => `${n/1000}rb`} axisLine={false} tickLine={false} width={46} tick={{ fill:'var(--muted-foreground)',fontSize:10 }}/><Tooltip formatter={(v:number) => money(v)} contentStyle={{ background: 'var(--card)', borderColor: 'var(--border)', borderRadius: 8 }}/><Area type="monotone" dataKey="total" name="Penjualan" stroke="var(--primary)" strokeWidth={3} fill="var(--secondary)"/></AreaChart></ResponsiveContainer></div>{done.some(s=>s.is_demo)&&<p className="mt-3 text-[10px] text-muted-foreground">Termasuk transaksi contoh · Harga dan stok awal adalah data contoh.</p>}</div>
-  <div><div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-base font-bold"><TrendingUp className="h-4 w-4 text-primary"/> Buku Terlaris</h2>{role==='admin'&&<Link to="/admin" className="text-xs text-primary">Lihat semua →</Link>}</div><div className="divide-y">{bestSellers(sales).slice(0,4).map((b,i) => <div key={b.title} className="flex items-center gap-3 py-3"><span className="w-4 text-xs text-muted-foreground">0{i+1}</span><BookCover cover={books.find(x=>x.title===b.title)?.cover??null} title={b.title} className="h-14 w-10 shrink-0"/><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{b.title}</p><p className="mt-1 truncate text-xs text-muted-foreground">{books.find(x=>x.title===b.title)?.author}</p></div><span className="text-xs font-bold text-primary">{b.quantity} terjual</span></div>)}</div>{!done.length&&<p className="text-sm text-muted-foreground">Belum ada penjualan selesai.</p>}</div></section>
-  <section className="border-t pt-6"><div className="mb-4 flex justify-between"><h2 className="text-base font-bold">Stok Menipis <span className="ml-2 rounded-full bg-accent-soft px-2 py-1 text-xs text-accent">{books.filter(b=>b.stock<=5).length}</span></h2><Link to="/produk" className="text-xs text-primary">Kelola katalog →</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{books.filter(b=>b.stock<=5).slice(0,4).map(b => <div key={b.id} className="store-panel flex items-center gap-3 p-3"><BookCover title={b.title} cover={b.cover} className="h-16 w-11 shrink-0"/><div className="min-w-0"><p className="truncate text-sm font-bold">{b.title}</p><p className="mt-1 text-xs text-muted-foreground">{b.category}</p><p className="mt-2 text-xs font-semibold text-accent">Tersisa {b.stock} buku</p></div></div>)}</div></section>
- </div>;
+  const { role } = Route.useRouteContext();
+  const { data } = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: async () => {
+      const [p, o, today] = await Promise.all([
+        supabase.from("products").select("id", { count: "exact", head: true }),
+        supabase.from("orders").select("id", { count: "exact", head: true }),
+        supabase.from("orders").select("total_harga").gte("tanggal", startOfToday()),
+      ]);
+      return {
+        produk: p.count ?? 0,
+        pesanan: o.count ?? 0,
+        pendapatan: (today.data ?? []).reduce((s, r) => s + Number(r.total_harga), 0),
+      };
+    },
+  });
+  const cards = [
+    { label: "Total Produk", value: String(data?.produk ?? 0), icon: Package, tone: "bg-secondary text-primary" },
+    { label: role === "admin" ? "Total Pesanan" : "Pesanan Saya", value: String(data?.pesanan ?? 0), icon: ShoppingCart, tone: "bg-accent-soft text-accent" },
+  ];
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-extrabold">Halo! 👋</h1>
+      <div className="bg-hero shadow-card rounded-2xl p-5 text-primary-foreground">
+        <div className="flex items-center gap-2 text-sm opacity-90"><Wallet className="h-4 w-4" /> {role === "admin" ? "Total Pendapatan Hari Ini" : "Belanja Saya Hari Ini"}</div>
+        <p className="mt-1 text-3xl font-extrabold">{rupiah(data?.pendapatan ?? 0)}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {cards.map((c) => (
+          <div key={c.label} className="shadow-card rounded-2xl bg-card p-4">
+            <div className={`mb-3 grid h-10 w-10 place-items-center rounded-xl ${c.tone}`}><c.icon className="h-5 w-5" /></div>
+            <p className="text-2xl font-extrabold">{c.value}</p>
+            <p className="text-xs text-muted-foreground">{c.label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Button asChild className="h-11"><Link to="/produk">Lihat Produk</Link></Button>
+        <Button asChild variant="accent" className="h-11"><Link to="/pesanan">Buat Pesanan</Link></Button>
+      </div>
+    </div>
+  );
 }

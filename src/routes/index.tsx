@@ -5,10 +5,10 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "BukuKu Banjarmasin — Toko Buku" },
-      { name: "description", content: "Katalog buku, kasir, dan laporan penjualan BukuKu Banjarmasin." },
-      { property: "og:title", content: "BukuKu Banjarmasin" },
-      { property: "og:description", content: "Katalog buku, kasir, dan laporan penjualan BukuKu Banjarmasin." },
+      { title: "WarungKu Banjarmasin — Kasir Warung" },
+      { name: "description", content: "Kasir warung kelontong: produk, pesanan, dan laporan harian." },
+      { property: "og:title", content: "WarungKu Banjarmasin" },
+      { property: "og:description", content: "Kasir warung kelontong: produk, pesanan, dan laporan harian." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
