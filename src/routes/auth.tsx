@@ -70,6 +70,16 @@ function AuthPage() {
               {loading ? "Memproses..." : mode === "masuk" ? "Masuk" : "Daftar Sekarang"}
             </Button>
           </form>
+          <div className="mt-5 space-y-2 border-t pt-4">
+            <p className="text-xs font-semibold text-muted-foreground">Akun untuk mencoba (klik untuk isi otomatis):</p>
+            {[{ l: "Login sebagai Admin", e: "adminwarungku@gmail.com", p: "adminwarungku123" }, { l: "Login sebagai User", e: "userwarungku@gmail.com", p: "userwarungku123" }].map((a) => (
+              <button key={a.e} type="button" onClick={() => { setMode("masuk"); setEmail(a.e); setPassword(a.p); }} className="w-full rounded-md border bg-muted/50 p-3 text-left text-sm">
+                <p className="font-bold text-primary">{a.l}</p>
+                <p className="text-xs text-muted-foreground">Email: {a.e}</p>
+                <p className="text-xs text-muted-foreground">Kata sandi: {a.p}</p>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
